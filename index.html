@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lumina OS - Intelligence Dashboard</title>
+    <meta name="description"
+        content="Lumina OS — a glassy premium admin dashboard with real-time KPIs, performance charts and activity insights." />
+    <meta property="og:title" content="Lumina OS — Intelligence Dashboard" />
+    <meta property="og:description" content="Glassy premium admin dashboard with real-time KPIs and analytics." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ["Inter", "system-ui", "sans-serif"],
+                        mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+                    },
+                    colors: {
+                        background: "hsl(var(--background) / <alpha-value>)",
+                        foreground: "hsl(var(--foreground) / <alpha-value>)",
+                        primary: "hsl(var(--primary) / <alpha-value>)",
+                        muted: "hsl(var(--muted) / <alpha-value>)",
+                        card: "hsl(var(--card) / <alpha-value>)",
+                        border: "hsl(var(--border) / <alpha-value>)",
+                    },
+                },
+            },
+        };
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body class="bg-background text-foreground font-sans antialiased">
+    <!-- Ambient background glow -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div class="absolute -top-32 -left-32 h-80 w-80 rounded-full bg-primary/20 blur-[120px]"></div>
+        <div class="absolute top-1/3 -right-32 h-80 w-80 rounded-full bg-fuchsia-500/10 blur-[120px]"></div>
+        <div class="absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-cyan-500/10 blur-[140px]"></div>
+    </div>
+    <div class="md:flex min-h-screen">
+        <!-- Desktop sidebar -->
+        <aside id="sidebar"
+            class="hidden md:flex fixed inset-y-6 left-6 w-56 flex-col justify-between glass border border-border rounded-3xl p-5 z-40">
+            <div>
+                <div class="flex items-center gap-2 mb-10">
+                    <div class="size-9 rounded-xl bg-primary/20 border border-primary/40 grid place-items-center">
+                        <i data-lucide="hexagon" class="size-5 text-primary"></i>
+                    </div>
+                    <div class="flex flex-col leading-tight">
+                        <span class="text-[10px] font-mono uppercase tracking-widest text-primary">Lumina</span>
+                        <span class="text-sm font-bold">Intelligence</span>
+                    </div>
+                </div>
+                <nav id="side-nav" class="flex flex-col gap-1">
+                    <a href="#" data-nav data-active class="nav-link"><i data-lucide="layout-dashboard"
+                            class="size-4"></i><span>Dashboard</span></a>
+                    <a href="#" data-nav class="nav-link"><i data-lucide="bar-chart-3"
+                            class="size-4"></i><span>Analytics</span></a>
+                    <a href="#" data-nav class="nav-link"><i data-lucide="users"
+                            class="size-4"></i><span>Users</span></a>
+                    <a href="#" data-nav class="nav-link"><i data-lucide="shopping-cart"
+                            class="size-4"></i><span>Orders</span></a>
+                    <a href="#" data-nav class="nav-link"><i data-lucide="settings"
+                            class="size-4"></i><span>Settings</span></a>
+                </nav>
+            </div>
+            <div class="glass-inner rounded-2xl p-3 border border-border">
+                <p class="text-[10px] font-mono uppercase text-muted mb-1">Uptime</p>
+                <div class="flex items-center gap-2">
+                    <span
+                        class="size-2 rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary))] animate-pulse"></span>
+                    <span class="text-xs font-semibold">99.98%</span>
+                </div>
+            </div>
+        </aside>
+        <main class="flex-1 md:ml-72 md:mr-6 p-4 md:p-8 pb-32 md:pb-10">
+            <!-- Top bar -->
+            <header data-mount class="flex items-center justify-between mb-8">
+                <div class="flex flex-col">
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-primary">Lumina OS</span>
+                    <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Intelligence</h1>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="hidden sm:flex items-center gap-2 glass border border-border rounded-full px-3 py-1.5">
+                        <span
+                            class="size-2 rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary))] animate-pulse"></span>
+                        <span class="text-[10px] font-mono uppercase tracking-widest text-muted">Live</span>
+                    </div>
+                    <button id="theme-toggle" aria-label="Toggle theme"
+                        class="size-10 rounded-full glass border border-border grid place-items-center hover:border-primary/40 transition">
+                        <i data-lucide="moon" class="size-4 icon-moon"></i>
+                        <i data-lucide="sun" class="size-4 icon-sun hidden"></i>
+                    </button>
+                    <button aria-label="Notifications"
+                        class="relative size-10 rounded-full glass border border-border grid place-items-center hover:border-primary/40 transition">
+                        <i data-lucide="bell" class="size-4"></i>
+                        <span class="absolute top-2 right-2 size-1.5 rounded-full bg-primary"></span>
+                    </button>
+                    <div
+                        class="size-10 rounded-full bg-gradient-to-br from-primary/60 to-fuchsia-500/60 border border-white/20 grid place-items-center text-xs font-bold">
+                        MK</div>
+                </div>
+            </header>
+            <!-- Search -->
+            <div data-mount class="mb-8">
+                <div
+                    class="glass border border-border rounded-2xl p-3 flex items-center gap-3 focus-within:border-primary/50 transition">
+                    <i data-lucide="search" class="size-4 text-muted"></i>
+                    <input type="text" placeholder="Search anything…"
+                        class="bg-transparent text-sm w-full outline-none placeholder:text-muted" />
+                    <kbd
+                        class="hidden sm:inline text-[10px] font-mono border border-border rounded px-1.5 py-0.5 text-muted">⌘K</kbd>
+                </div>
+            </div>
+            <!-- KPI Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-8">
+                <div data-mount
+                    class="glass border border-border rounded-2xl p-4 md:p-5 relative overflow-hidden group">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-[10px] font-mono text-muted uppercase">Revenue</span>
+                        <i data-lucide="dollar-sign" class="size-4 text-primary"></i>
+                    </div>
+                    <div class="text-xl md:text-2xl font-bold" data-count="142800" data-prefix="$" data-suffix="">$0
+                    </div>
+                    <div class="mt-1 flex items-center gap-1 text-[11px] text-primary"><i data-lucide="trending-up"
+                            class="size-3"></i>+12.4%</div>
+                    <div
+                        class="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent opacity-0 group-hover:opacity-100 transition">
+                    </div>
+                </div>
+                <div data-mount
+                    class="glass border border-border rounded-2xl p-4 md:p-5 relative overflow-hidden group">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-[10px] font-mono text-muted uppercase">Users</span>
+                        <i data-lucide="users" class="size-4 text-primary"></i>
+                    </div>
+                    <div class="text-xl md:text-2xl font-bold" data-count="24102">0</div>
+                    <div class="mt-1 flex items-center gap-1 text-[11px] text-primary"><i data-lucide="trending-up"
+                            class="size-3"></i>+4.2%</div>
+                </div>
+                <div data-mount
+                    class="glass border border-border rounded-2xl p-4 md:p-5 relative overflow-hidden group">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-[10px] font-mono text-muted uppercase">Orders</span>
+                        <i data-lucide="shopping-bag" class="size-4 text-primary"></i>
+                    </div>
+                    <div class="text-xl md:text-2xl font-bold" data-count="1842">0</div>
+                    <div class="mt-1 flex items-center gap-1 text-[11px] text-red-400"><i data-lucide="trending-down"
+                            class="size-3"></i>-1.1%</div>
+                </div>
+                <div data-mount
+                    class="glass border border-border rounded-2xl p-4 md:p-5 relative overflow-hidden group">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-[10px] font-mono text-muted uppercase">Conv. Rate</span>
+                        <i data-lucide="target" class="size-4 text-primary"></i>
+                    </div>
+                    <div class="text-xl md:text-2xl font-bold" data-count="3.82" data-suffix="%">0%</div>
+                    <div class="mt-1 flex items-center gap-1 text-[11px] text-primary"><i data-lucide="trending-up"
+                            class="size-3"></i>+0.2%</div>
+                </div>
+            </div>
+            <!-- Chart + Activity -->
+            <div class="grid md:grid-cols-3 gap-4 md:gap-6">
+                <section data-mount
+                    class="md:col-span-2 glass border border-border rounded-3xl p-5 md:p-6 relative overflow-hidden">
+                    <div class="flex justify-between items-end mb-6">
+                        <div>
+                            <h3 class="text-sm md:text-base font-semibold">Performance Flow</h3>
+                            <p class="text-xs text-muted">Last 30 days active sessions</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="hidden sm:flex text-[10px] font-mono text-primary items-center gap-1">
+                                <span class="size-1.5 rounded-full bg-primary animate-pulse"></span> Real-time
+                            </div>
+                            <div
+                                class="flex text-[10px] font-mono glass-inner rounded-lg border border-border overflow-hidden">
+                                <button class="px-2 py-1 text-muted">1D</button>
+                                <button class="px-2 py-1 bg-primary/20 text-primary">7D</button>
+                                <button class="px-2 py-1 text-muted">30D</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="chart" class="h-40 md:h-56 w-full flex items-end gap-1.5 md:gap-2"></div>
+                    <div class="mt-4 flex items-center justify-between text-[10px] font-mono text-muted">
+                        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                    </div>
+                </section>
+                <section data-mount class="glass border border-border rounded-3xl p-5 md:p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-sm md:text-base font-semibold">Recent Activity</h3>
+                        <button
+                            class="text-[10px] uppercase tracking-tighter text-muted hover:text-primary transition">View
+                            All</button>
+                    </div>
+                    <div class="flex flex-col divide-y divide-white/5">
+                        <div class="py-3 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="size-9 rounded-xl bg-gradient-to-br from-primary/50 to-cyan-400/40 grid place-items-center text-[10px] font-bold">
+                                    JD</div>
+                                <div class="flex flex-col">
+                                    <span class="text-xs font-medium">Julian de Groot</span>
+                                    <span class="text-[10px] text-muted">Purchased Premium Plan</span>
+                                </div>
+                            </div>
+                            <span class="text-xs font-mono text-primary">+$299</span>
+                        </div>
+                        <div class="py-3 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="size-9 rounded-xl bg-gradient-to-br from-fuchsia-500/50 to-primary/40 grid place-items-center text-[10px] font-bold">
+                                    AM</div>
+                                <div class="flex flex-col">
+                                    <span class="text-xs font-medium">Aria Montgomery</span>
+                                    <span class="text-[10px] text-muted">Inventory Restock</span>
+                                </div>
+                            </div>
+                            <span class="text-xs font-mono text-muted">Pending</span>
+                        </div>
+                        <div class="py-3 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="size-9 rounded-xl bg-gradient-to-br from-emerald-400/50 to-primary/40 grid place-items-center text-[10px] font-bold">
+                                    RN</div>
+                                <div class="flex flex-col">
+                                    <span class="text-xs font-medium">Rin Nakamura</span>
+                                    <span class="text-[10px] text-muted">Upgraded to Team plan</span>
+                                </div>
+                            </div>
+                            <span class="text-xs font-mono text-primary">+$149</span>
+                        </div>
+                        <div class="py-3 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="size-9 rounded-xl bg-gradient-to-br from-amber-400/50 to-fuchsia-500/40 grid place-items-center text-[10px] font-bold">
+                                    SO</div>
+                                <div class="flex flex-col">
+                                    <span class="text-xs font-medium">Sofia Okafor</span>
+                                    <span class="text-[10px] text-muted">Refund processed</span>
+                                </div>
+                            </div>
+                            <span class="text-xs font-mono text-red-400">-$54</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <!-- Floating mobile dock -->
+    <nav id="dock"
+        class="md:hidden fixed bottom-5 left-1/2 -translate-x-1/2 w-[92%] max-w-sm glass border border-white/20 rounded-full p-2 flex items-center justify-between shadow-2xl z-50">
+        <span id="dock-pill"
+            class="absolute top-2 left-2 size-10 rounded-full bg-primary/90 shadow-[0_0_20px_hsl(var(--primary)/.6)] transition-transform duration-500 ease-out"></span>
+        <button data-dock data-active
+            class="relative z-10 size-10 grid place-items-center rounded-full text-background"><i
+                data-lucide="layout-dashboard" class="size-4"></i></button>
+        <button data-dock class="relative z-10 size-10 grid place-items-center rounded-full text-muted"><i
+                data-lucide="bar-chart-3" class="size-4"></i></button>
+        <button data-dock class="relative z-10 size-10 grid place-items-center rounded-full text-muted"><i
+                data-lucide="users" class="size-4"></i></button>
+        <button data-dock class="relative z-10 size-10 grid place-items-center rounded-full text-muted"><i
+                data-lucide="shopping-cart" class="size-4"></i></button>
+        <button data-dock class="relative z-10 size-10 grid place-items-center rounded-full text-muted"><i
+                data-lucide="settings" class="size-4"></i></button>
+    </nav>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script type="module" src="app.js"></script>
+</body>
+
+</html>
